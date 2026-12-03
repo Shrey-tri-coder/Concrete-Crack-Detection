@@ -1,0 +1,15 @@
+,value
+total_images,56092
+unreadable,0
+not_256x256,0
+not_rgb,0
+duplicate_groups_found,13
+duplicate_groups_conflicting_labels,2
+redundant_copies_removed,11
+conflicting_label_files_removed,4
+duplicate_files_removed_total,15
+near_blank_removed,29
+total_removed,44
+images_after_cleaning,56048
+cracked_after_cleaning,8479
+uncracked_after_cleaning,47569

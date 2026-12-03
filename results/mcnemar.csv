@@ -1,0 +1,4 @@
+A,B,"A right, B wrong","A wrong, B right",p-value
+Logistic Regression,Random Forest,448,470,0.4882653172714575
+Logistic Regression,CNN,310,839,9.763426385585963e-57
+Random Forest,CNN,323,830,6.698179765512263e-52

@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Concrete Crack Detection – CE 235 Project Report</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+  @page { size: A4; margin: 15mm 16mm 14mm 16mm;
+          @bottom-center { content: counter(page); font: 8.5pt 'IBM Plex Sans', sans-serif; color: #77756f; } }
+  @page :first { @bottom-center { content: none; } }
+  :root { --ink:#16181d; --ink2:#4a4d55; --muted:#77756f; --rule:#dcdad4; --accent:#2a78d6; --accent2:#eb6834; --band:#f4f3ef; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { font-family: 'Source Serif 4', Cambria, Georgia, serif; font-size: 10.3pt; line-height: 1.43;
+         color: var(--ink); background: #fff; margin: 0; text-align: justify; hyphens: auto; }
+  h1, h2, h3, .sans, table, figcaption, .kpi { font-family: 'IBM Plex Sans', Arial, sans-serif; }
+  h2 { font-size: 14pt; font-weight: 600; margin: 20px 0 6px; padding-bottom: 4px; border-bottom: 1.5px solid var(--ink);
+       break-after: avoid; text-align: left; }
+  h2 .num { color: var(--accent); margin-right: 8px; }
+  h3 { font-size: 10.8pt; font-weight: 600; margin: 13px 0 4px; break-after: avoid; text-align: left; }
+  p { margin: 0 0 7px; }
+  ul, ol { margin: 2px 0 8px; padding-left: 20px; } li { margin-bottom: 2px; }
+  code { font-family: 'IBM Plex Mono', Consolas, monospace; font-size: 8.8pt; background: var(--band); padding: 0 3px; border-radius: 3px; }
+  figure { margin: 10px 0 12px; break-inside: avoid; text-align: center; }
+  figure img { max-width: 100%; }
+  figcaption { font-size: 8.4pt; color: var(--ink2); margin-top: 4px; text-align: left; line-height: 1.38; }
+  figcaption b { color: var(--ink); }
+  table { border-collapse: collapse; width: 100%; font-size: 8.4pt; margin: 6px 0 4px; break-inside: avoid; }
+  th { text-align: left; font-weight: 600; border-bottom: 1.2px solid var(--ink); padding: 3px 6px; background: var(--band); }
+  td { padding: 2.6px 6px; border-bottom: 0.6px solid var(--rule); vertical-align: top; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.best td { font-weight: 600; }
+  .tcap { font-family: 'IBM Plex Sans', sans-serif; font-size: 8.4pt; color: var(--ink2); margin: 10px 0 2px; text-align: left; break-after: avoid; }
+  .tcap b { color: var(--ink); }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; align-items: start; }
+  .keep { break-inside: avoid; }
+  .two p { text-align: left; }
+  .box { background: var(--band); border-left: 3px solid var(--accent); padding: 7px 11px; margin: 8px 0 10px; break-inside: avoid; }
+  .box p:last-child { margin: 0; }
+  .pb { break-before: page; }
+  /* cover */
+  .cover { display: flex; flex-direction: column; text-align: left; }
+  .cover .inst { font-family: 'IBM Plex Sans', sans-serif; font-size: 9.5pt; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+  .cover h1 { font-size: 27pt; line-height: 1.12; font-weight: 600; margin: 22mm 0 6px; letter-spacing: -.01em; }
+  .cover .sub { font-size: 13pt; color: var(--ink2); margin-bottom: 9mm; font-style: italic; }
+  .cover .meta { font-family: 'IBM Plex Sans', sans-serif; font-size: 10pt; border-top: 1.5px solid var(--ink); padding-top: 10px;
+                 display: grid; grid-template-columns: 34mm 1fr; row-gap: 4px; }
+  .cover .meta span:nth-child(odd) { color: var(--muted); }
+  .cover .abstract { margin-top: 9mm; font-size: 9.8pt; background: var(--band); padding: 11px 14px; border-left: 3px solid var(--accent); }
+  .cover .abstract h3 { margin-top: 0; }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 9mm; }
+  .kpi { border-top: 3px solid var(--c); padding-top: 6px; }
+  .kpi .v { font-size: 20pt; font-weight: 600; } .kpi .l { font-size: 8.4pt; color: var(--ink2); }
+  .toc { margin-top: 9mm; border-top: 1px solid var(--rule); padding-top: 8px; font-family: 'IBM Plex Sans', sans-serif; font-size: 9pt; columns: 2; column-gap: 18px; color: var(--ink2); }
+  .toc div { break-inside: avoid; }
+  .refs li { font-size: 8.6pt; margin-bottom: 2px; line-height: 1.35; text-align: left; }
+</style>
+</head>
+<body>
+
+<!-- =================================== COVER ===================================== -->
+<section class="cover">
+  <div class="inst">CE 235 · Artificial Intelligence &amp; Data Science · Course Project</div>
+  <h1>Automated Detection of Cracks in Concrete Surfaces: Hand-crafted Features vs. Deep Learning on SDNET2018</h1>
+  <div class="sub">Comparing Logistic Regression, Random Forest and a Convolutional Neural Network</div>
+  <div class="meta">
+    <span>Student</span><span><b>Shreyansh Tripathi</b></span>
+    <span>Roll number</span><span>24B0726</span>
+    <span>Department</span><span>Civil Engineering, IIT Bombay</span>
+    <span>Track</span><span>Project Track (individual project)</span>
+    <span>Dataset</span><span>SDNET2018, Utah State University (doi:10.15142/T3TD19)</span>
+  </div>
+  <div class="abstract">
+    <h3>Abstract</h3>
+    <p>Visual inspection of concrete bridges, walls and pavements is slow, subjective and sometimes unsafe. This project
+    builds and compares three classifiers that decide whether a 256&times;256&nbsp;px image tile of concrete contains a crack, using
+    the 56,092-image SDNET2018 dataset. After cleaning (${n_clean} images kept) the data were split by parent photograph
+    so that every test tile comes from a photograph the models never saw. Two classical models, Logistic Regression and Random
+    Forest, were trained on 49 interpretable features (edge, morphological, ridge-filter and texture descriptors), and a
+    compact CNN was trained from scratch on raw pixels. On the held-out test set the ${best} achieved the best results
+    (F1&nbsp;=&nbsp;${best_f1}, PR-AUC&nbsp;=&nbsp;${best_prauc}, ROC-AUC&nbsp;=&nbsp;${best_rocauc}), ahead of Random Forest
+    (F1&nbsp;=&nbsp;${rf_f1}) and Logistic Regression (F1&nbsp;=&nbsp;${lr_f1}). The report discusses why learned features
+    win, where the advantage is smallest (coarse pavements), what the typical failure cases are (faint hairlines, pits and voids) and what this means for automated structural inspection.</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi" style="--c:#2a78d6"><div class="v">${lr_prauc}</div><div class="l">Logistic Regression · test PR-AUC</div></div>
+    <div class="kpi" style="--c:#eb6834"><div class="v">${rf_prauc}</div><div class="l">Random Forest · test PR-AUC</div></div>
+    <div class="kpi" style="--c:#1baf7a"><div class="v">${cnn_prauc}</div><div class="l">CNN · test PR-AUC (chance = ${prev})</div></div>
+  </div>
+  <div class="toc">
+    <div>1 Introduction</div><div>2 Objectives</div><div>3 Dataset description</div>
+    <div>4 Data cleaning &amp; preprocessing</div><div>5 Exploratory data analysis</div><div>6 Methodology &amp; model selection</div>
+    <div>7 Results &amp; comparison</div><div>8 Key findings &amp; insights</div><div>9 Conclusions</div><div>10 References</div>
+  </div>
+</section>
+
+<!-- =================================== 1. INTRO ===================================== -->
+<h2 class="pb"><span class="num">1</span>Introduction</h2>
+<p>Cracks are the earliest visible sign of distress in reinforced-concrete structures. They are produced by shrinkage,
+thermal gradients, overloading, reinforcement corrosion and freeze–thaw cycles, and they in turn let water and chlorides
+reach the reinforcement, which accelerates deterioration. Crack width, length and pattern are therefore central inputs
+to condition rating of bridge decks, retaining walls and pavements. In current practice these are recorded by inspectors
+through visual inspection – a process that is labour-intensive, requires lane closures or access equipment, and is known
+to be subjective: two inspectors can rate the same deck differently.</p>
+<p>Cheap high-resolution cameras and unmanned aerial systems (drones) now make it easy to collect thousands of images of a
+structure, but someone still has to look at them. Automatic image-based crack detection can screen this imagery and send
+only the suspicious regions to an engineer. Two families of methods exist. <b>Classical image processing / machine
+learning</b> computes hand-designed descriptors (edges, thresholds, morphology, texture) and feeds them to a statistical
+classifier; it is transparent and cheap, but the descriptors are fragile under shadows, stains and rough texture.
+<b>Deep learning</b>, in particular convolutional neural networks (CNNs), learns the descriptors directly from labelled
+pixels, at the cost of more data, computation and less interpretability [2,3].</p>
+<p>This project applies both families to <b>SDNET2018</b> [1], a public benchmark of 56,092 labelled concrete images from
+bridge decks, walls and pavements, which deliberately includes difficult conditions – shadows, surface roughness, scaling,
+edges, holes and debris – and cracks from 0.06&nbsp;mm to 25&nbsp;mm wide. Three methods are implemented and compared
+under the same protocol: Logistic Regression and Random Forest on hand-crafted features, and a CNN trained from scratch.</p>
+
+<!-- =================================== 2. OBJECTIVES ===================================== -->
+<h2><span class="num">2</span>Objectives</h2>
+<p>The real-world problem is <i>“given a photograph of a concrete surface, flag the regions that contain cracks so an
+inspector can review them”</i>. This is posed as a supervised <b>binary classification</b> of 256&times;256&nbsp;px tiles
+(cracked&nbsp;=&nbsp;1, uncracked&nbsp;=&nbsp;0). The specific objectives are:</p>
+<ol>
+  <li><b>Prepare a clean, leakage-free dataset</b> – validate all images, remove duplicates and blanks, and split by
+  parent photograph so that test performance reflects performance on <i>new</i> structures.</li>
+  <li><b>Understand the data</b> – quantify class imbalance across surface types and find which visual properties
+  separate cracked from uncracked tiles.</li>
+  <li><b>Implement three methods</b> of increasing flexibility – a linear model (Logistic Regression), a non-linear
+  ensemble (Random Forest) and a deep model (CNN) – and tune each fairly on a validation set.</li>
+  <li><b>Compare them rigorously</b> on an untouched test set using imbalance-aware metrics (F1, recall, PR-AUC, MCC),
+  confidence intervals and significance tests, overall and per surface type.</li>
+  <li><b>Explain</b> which method performs best and why, and identify practical implications for inspection.</li>
+</ol>
+<p>Because a missed crack is usually costlier than a false alarm (the false alarm only costs an engineer a few seconds),
+<b>recall of the cracked class</b> and the <b>precision–recall trade-off</b> are emphasised over plain accuracy, which is
+misleading here: a model that always predicts “uncracked” would already be ${acc_trivial}% accurate.</p>
+
+<!-- =================================== 3. DATASET ===================================== -->
+<h2><span class="num">3</span>Dataset description</h2>
+<p><b>Source.</b> SDNET2018 – <i>Structural Defects Network 2018</i> – published by Maguire, Dorafshan and Thomas at Utah
+State University (Digital Commons @ USU, 17&nbsp;May&nbsp;2018, doi:10.15142/T3TD19), licensed CC&nbsp;BY&nbsp;4.0 [1].
+230 photographs of concrete (54 bridge decks at the USU SMASH laboratory, 72 walls of the Russell/Wanlass Performance
+Hall, 104 campus pavements and sidewalks) were captured with a 16&nbsp;MP Nikon camera. Each photograph was cut into
+256&times;256&nbsp;px sub-images and every sub-image was labelled by the authors as <b>C</b> (crack present) or
+<b>U</b> (no crack).</p>
+<p><b>Observations and variables.</b> Each observation is one RGB JPEG tile. The raw “variables” are its
+256&times;256&times;3 = 196,608 pixel intensities; two metadata variables come from the folder structure – the
+<b>surface type</b> (D = deck, W = wall, P = pavement) and the <b>parent photograph ID</b> (the prefix of the file name,
+e.g. <code>7001</code> in <code>7001-115.jpg</code>). The <b>target variable</b> is the binary crack label. For the
+classical models the pixels are summarised into 49 engineered features (Section&nbsp;6.1).</p>
+<div class="tcap"><b>Table 1.</b> Composition of SDNET2018 (raw, before cleaning).</div>
+<table>
+  <tr><th>Surface</th><th class="n">Parent photos</th><th class="n">Cracked (C)</th><th class="n">Uncracked (U)</th><th class="n">Total tiles</th><th class="n">% cracked</th></tr>
+  <tr><td>Bridge deck (D)</td><td class="n">54</td><td class="n">2,025</td><td class="n">11,595</td><td class="n">13,620</td><td class="n">14.9</td></tr>
+  <tr><td>Wall (W)</td><td class="n">72</td><td class="n">3,851</td><td class="n">14,287</td><td class="n">18,138</td><td class="n">21.2</td></tr>
+  <tr><td>Pavement (P)</td><td class="n">104</td><td class="n">2,608</td><td class="n">21,726</td><td class="n">24,334</td><td class="n">10.7</td></tr>
+  <tr><td><b>Total</b></td><td class="n"><b>230</b></td><td class="n"><b>8,484</b></td><td class="n"><b>47,608</b></td><td class="n"><b>56,092</b></td><td class="n"><b>15.1</b></td></tr>
+</table>
+<figure>
+  <img src="../figures/eda_samples.png" style="width:100%">
+  <figcaption><b>Figure 1.</b> Random tiles from each surface type. Cracked tiles (orange frame) range from obvious wide
+  cracks to faint hairlines; uncracked tiles (blue frame) contain pits, aggregate, stains and grooves that resemble cracks.
+  Pavements show far rougher texture than decks and walls.</figcaption>
+</figure>
+
+<!-- =================================== 4. PREPROCESSING ===================================== -->
+<h2><span class="num">4</span>Data cleaning &amp; preprocessing methodology</h2>
+<h3>4.1 Data-quality checks</h3>
+<p>Every file was decoded and checked programmatically (<code>01_preprocess.py</code>). No file was corrupt, and all
+were 256&times;256 RGB. An MD5 hash of each file revealed <b>13 pairs of identical files</b> (26 files, e.g.
+<code>7053-36.jpg</code> and <code>7053-36_2.jpg</code>). For the 11 pairs with matching labels the redundant copy was
+removed (11 files). In the other <b>2 pairs</b> the same image was filed under <i>both</i> C and U; the label is
+ambiguous, so all 4 files were dropped. <b>29 near-blank tiles</b> (grey-level standard deviation &lt;&nbsp;2) were
+also removed: 7 almost black deck tiles (mean grey ≈&nbsp;5) and 22 featureless, uniformly bright wall tiles (mean
+grey ≈&nbsp;180), all labelled uncracked, which contain no visual information. In total <b>44 tiles were removed</b>
+(15 duplicates + 29 blank), leaving <b>${n_clean}</b> images (${n_pos} cracked, ${n_neg} uncracked); the counts are
+logged in <code>cleaning_report.csv</code>.</p>
+<h3>4.2 Image conversion and resizing</h3>
+<p>Each tile was converted to <b>grayscale</b> (crack evidence is a local darkening, colour mainly encodes aggregate and
+staining, so it adds nuisance variation) and down-sampled to <b>128&times;128</b> with area interpolation, which
+anti-aliases rather than drops thin dark lines. This quarters the CNN compute and keeps all 56k images (0.9&nbsp;GB) in
+memory. For the CNN, intensities are scaled to [0,1] and then rescaled with fixed constants, (x&nbsp;−&nbsp;0.5)/0.25;
+exact standardisation is unnecessary because the BatchNorm after the first convolution removes any constant offset or
+scale. For the classical models features are
+z-scored inside the model pipeline (Logistic Regression) or used raw (Random Forest, which is scale-invariant).</p>
+<h3>4.3 Leakage-free, group-aware split</h3>
+<p>Neighbouring tiles from the same photograph share lighting, texture and often the same crack running across the tile
+boundary. A random tile-level split would put near-copies of test tiles in the training set and inflate scores. The data
+were therefore split by <b>parent photograph</b>: every photograph (and all its tiles) belongs to exactly one of
+train / validation / test (≈70/15/15&nbsp;%). The split was done separately for each surface type, choosing among 3,000
+random photo assignments the one whose tile counts and crack proportion best matched the targets, so all three splits have
+the same 15.1&nbsp;% crack rate and surface mix (Table&nbsp;2). The <b>test split was used exactly once</b>, for the final
+comparison.</p>
+<div class="tcap"><b>Table 2.</b> Group-aware split (after cleaning). No photograph appears in more than one split.</div>
+<table>
+  <tr><th>Split</th><th class="n">Photos (D / W / P)</th><th class="n">Tiles</th><th class="n">Cracked</th><th class="n">% cracked</th><th>Use</th></tr>
+  ${split_rows}
+</table>
+<h3>4.4 Handling class imbalance</h3>
+<p>Only ~15&nbsp;% of tiles are cracked. Imbalance was handled without discarding data: class weighting
+(<code>class_weight="balanced"</code>) for the classical models; balanced re-sampling for the CNN (every epoch sees all
+cracked training tiles plus a fresh random draw of twice as many uncracked ones). In addition, each model’s
+<b>decision threshold was tuned on the validation set</b> to maximise F1 instead of using the default 0.5.</p>
+
+<!-- =================================== 5. EDA ===================================== -->
+<h2><span class="num">5</span>Exploratory data analysis &amp; visualisations</h2>
+<div class="two" style="grid-template-columns:1.25fr 1fr">
+<figure style="margin-top:0">
+  <img src="../figures/eda_class_distribution.png">
+  <figcaption><b>Figure 2.</b> Tiles per class and surface after cleaning. Pavements dominate the dataset but have the
+  lowest crack rate (10.7&nbsp;%); walls have the highest (21.3&nbsp;%).</figcaption>
+</figure>
+<div>
+<p><b>Class balance.</b> The dataset is strongly imbalanced (5.6 uncracked tiles per cracked tile) and the imbalance differs
+by surface (Fig.&nbsp;2). Each photograph contributes 231–252 tiles, so 230 photographs – not 56k independent samples – is
+the real number of independent scenes, which motivates the group-aware split.</p>
+<p><b>Surface appearance.</b> Mean grey level differs by surface – decks are brightest (174), walls most uniform (std of tile
+means 11.5), pavements darkest and most variable (153 ± 23) – so a single global threshold cannot work across all
+surfaces.</p>
+</div>
+</div>
+<p><b>Which features separate the classes?</b> For every engineered feature the standardised mean difference (Cohen’s
+<i>d</i>) between cracked and uncracked tiles was computed (Fig.&nbsp;3). The strongest signals are the <b>shape of the
+largest dark connected component</b> in the black-hat image – its area, span and elongation – i.e. exactly the
+“long thin dark line” definition of a crack. Cracked tiles also have more negative intensity skew (a tail of dark crack
+pixels). However, the largest effect size is only <i>d</i>&nbsp;≈&nbsp;0.6: the class distributions overlap heavily
+(Fig.&nbsp;4). No single feature – and hence no simple threshold rule – can solve the problem; a multivariate model is
+needed.</p>
+<div class="two">
+<figure style="margin:0">
+  <img src="../figures/eda_feature_effect.png">
+  <figcaption><b>Figure 3.</b> Top-15 features by |Cohen’s <i>d</i>|. Orange: higher in cracked tiles; blue: lower.
+  Crack-shape descriptors dominate.</figcaption>
+</figure>
+<figure style="margin:0">
+  <img src="../figures/eda_feature_distributions.png">
+  <figcaption><b>Figure 4.</b> Distributions of the six most discriminative features. Cracked tiles have heavier right
+  tails, but the bulk of both classes overlaps.</figcaption>
+</figure>
+</div>
+<div class="two">
+<figure>
+  <img src="../figures/eda_correlation.png">
+  <figcaption><b>Figure 5.</b> Feature correlation matrix. Blocks of near-duplicate features (gradient/edge, GLCM, LBP)
+  are visible; ${high_corr} pairs have |r|&nbsp;&gt;&nbsp;0.9.</figcaption>
+</figure>
+<div>
+<figure style="margin-top:10px">
+  <img src="../figures/eda_pca.png">
+  <figcaption><b>Figure 6.</b> PCA of the standardised features. The first two components explain ${pca2}% of variance but
+  cracked and uncracked tiles are intermixed – the classes are not linearly separable in this space.</figcaption>
+</figure>
+<p><b>Redundancy and separability.</b> Many features are strongly correlated (Fig.&nbsp;5), which matters for Logistic
+Regression (unstable coefficients) but not for Random Forest. The PCA projection (Fig.&nbsp;6) confirms that the dominant
+directions of variation are surface texture and brightness, not crack presence – an early hint that a linear model on
+these features will be limited.</p>
+</div>
+</div>
+
+<!-- =================================== 6. METHODOLOGY ===================================== -->
+<h2><span class="num">6</span>Methodology &amp; model selection</h2>
+<p>Three methods of increasing representational power were chosen so the comparison isolates two questions:
+<i>does non-linearity help on fixed features?</i> (LR vs RF) and <i>do learned features beat hand-crafted ones?</i>
+(RF vs CNN). All three use the same split, the same validation-based tuning and the same test metrics.</p>
+<h3>6.1 Hand-crafted feature set (input to Methods 1 &amp; 2)</h3>
+<p>Each 128&times;128 grayscale tile is summarised by 49 features grounded in the crack-detection literature [2,4,5]
+(<code>02_features.py</code>):</p>
+<div class="tcap"><b>Table 3.</b> Engineered features.</div>
+<table>
+  <tr><th style="width:24%">Group (count)</th><th>Features and rationale</th></tr>
+  <tr><td>Intensity (10)</td><td>mean, std, skewness, kurtosis, 1/5/50/95th percentiles, 5–95 range, fraction of pixels darker than mean − 2σ. Cracks are dark: they add a dark tail.</td></tr>
+  <tr><td>Gradient &amp; edges (7)</td><td>Sobel magnitude mean/std/p90/p99, Laplacian variance, Canny edge density (auto and fixed thresholds). Crack borders are strong edges.</td></tr>
+  <tr><td>Morphological black-hat (7)</td><td>Black-hat transform (closing − image, 11&times;11 ellipse) turns thin dark structures bright: mean, std, p95, p99, max, max row/column profile (straight cracks).</td></tr>
+  <tr><td>Crack shape (7)</td><td>Black-hat thresholded at max(μ+3σ, 10) and cleaned with a 2&times;2 opening: binary fraction, number of components, area / elongation / span / eccentricity of the largest component, area of top-3 components.</td></tr>
+  <tr><td>Ridge filter (3)</td><td>Frangi multi-scale Hessian vesselness (σ = 1,2,3, dark ridges): mean, p99, fraction &gt; 0.2. Responds to curvilinear structures.</td></tr>
+  <tr><td>Texture (15)</td><td>GLCM (32 levels, d = 1,3, four directions) contrast, dissimilarity, homogeneity, energy, correlation; 10-bin uniform LBP histogram (P = 8, R = 1). Separates background roughness from cracks.</td></tr>
+</table>
+<h3>6.2 Method 1 – Logistic Regression (LR)</h3>
+<p>LR models the log-odds of a crack as a linear function of the standardised features,
+log(<i>p</i>/(1−<i>p</i>)) = β<sub>0</sub> + β<sup>T</sup><b>x</b>, fitted by L2-penalised maximum likelihood with
+class-balanced weights. It is the natural interpretable baseline: fast, convex, and its coefficients show the direction
+of each feature’s effect. Its limitation is the linear decision boundary. The regularisation strength was tuned over
+C ∈ {0.001, 0.01, 0.1, 1, 10} on validation PR-AUC (best C&nbsp;=&nbsp;${lr_C}).</p>
+<h3>6.3 Method 2 – Random Forest (RF)</h3>
+<p>RF is an ensemble of 400 decision trees, each grown on a bootstrap sample with a random feature subset at every split;
+predictions are averaged. It captures non-linear interactions (e.g. “high black-hat <i>and</i> elongated component
+<i>and</i> low texture contrast”), is insensitive to feature scale and robust to correlated features. A 12-point grid over
+maximum depth {12, 24, none}, minimum leaf size {1, 5} and features per split {√p, 0.3p} was searched with balanced
+class weights per bootstrap (best: ${rf_params}).</p>
+<h3>6.4 Method 3 – Convolutional Neural Network (CNN)</h3>
+<p>A CNN learns its own filters from pixels: early layers learn edge/line detectors, deeper layers combine them into
+crack patterns, and weight sharing gives translation invariance. A compact network was designed for CPU training
+(Table&nbsp;4); it has ${cnn_params} trainable parameters, far fewer than AlexNet’s ~60&nbsp;M used in [3].</p>
+<div class="two">
+<div>
+<div class="tcap" style="margin-top:0"><b>Table 4.</b> CNN architecture (input 1&times;128&times;128).</div>
+<table>
+  <tr><th>Block</th><th>Layers</th><th class="n">Output</th></tr>
+  <tr><td>1</td><td>Conv 3&times;3, 32 · BN · ReLU · MaxPool</td><td class="n">32&times;64&times;64</td></tr>
+  <tr><td>2</td><td>Conv 3&times;3, 64 · BN · ReLU · MaxPool</td><td class="n">64&times;32&times;32</td></tr>
+  <tr><td>3</td><td>2&times;(Conv 3&times;3, 128 · BN · ReLU) · MaxPool</td><td class="n">128&times;16&times;16</td></tr>
+  <tr><td>4</td><td>Conv 3&times;3, 256 · BN · ReLU · MaxPool</td><td class="n">256&times;8&times;8</td></tr>
+  <tr><td>Head</td><td>Global avg-pool · Dropout 0.3 · Linear → 1 logit</td><td class="n">1</td></tr>
+</table>
+</div>
+<div>
+<p style="margin-top:0"><b>Training.</b> Weighted binary cross-entropy (pos_weight&nbsp;=&nbsp;2), AdamW (lr&nbsp;2&times;10<sup>−3</sup>,
+weight decay 10<sup>−4</sup>) with a one-cycle learning-rate schedule, batch 128, ${cnn_epochs} epochs. Each epoch uses all
+cracked tiles plus 2&times; as many freshly sampled uncracked tiles. <b>Augmentation:</b> random horizontal/vertical flips,
+90° rotations and brightness/contrast jitter (cracks have no preferred orientation). The checkpoint with the best
+validation PR-AUC was kept.</p>
+</div>
+</div>
+<h3>6.5 Evaluation protocol</h3>
+<p>For every model: hyper-parameters and the decision threshold are chosen on <b>validation</b> only; the frozen model is
+scored once on <b>test</b>. Reported metrics: precision, recall (sensitivity), specificity, F1, balanced accuracy,
+Matthews correlation coefficient (MCC), ROC-AUC and PR-AUC (average precision; chance level = crack prevalence ${prev}).
+PR-AUC and F1 are the primary metrics because they focus on the rare positive class. Uncertainty is quantified with a
+<b>cluster bootstrap</b> (1,000 resamples of whole test photographs), pairwise differences with <b>McNemar’s exact test</b>,
+and robustness of the classical models with <b>5-fold grouped cross-validation</b> on train+validation.</p>
+
+${results_section}
+
+<!-- =================================== 10. REFERENCES ===================================== -->
+<h2><span class="num">10</span>References</h2>
+<ol class="refs">
+  <li>Maguire, M., Dorafshan, S., &amp; Thomas, R. J. (2018). <i>SDNET2018: A concrete crack image dataset for machine learning applications.</i> Utah State University. https://doi.org/10.15142/T3TD19 (CC BY 4.0).</li>
+  <li>Dorafshan, S., Thomas, R. J., &amp; Maguire, M. (2018). Comparison of deep convolutional neural networks and edge detectors for image-based crack detection in concrete. <i>Construction and Building Materials</i>, 186, 1031–1045. https://doi.org/10.1016/j.conbuildmat.2018.08.011</li>
+  <li>Dorafshan, S., Thomas, R. J., &amp; Maguire, M. (2018). SDNET2018: An annotated image dataset for non-contact concrete crack detection using deep convolutional neural networks. <i>Data in Brief</i>, 21, 1664–1668. https://doi.org/10.1016/j.dib.2018.11.015</li>
+  <li>Frangi, A. F., Niessen, W. J., Vincken, K. L., &amp; Viergever, M. A. (1998). Multiscale vessel enhancement filtering. <i>MICCAI 1998</i>, LNCS 1496, 130–137.</li>
+  <li>Haralick, R. M., Shanmugam, K., &amp; Dinstein, I. (1973). Textural features for image classification. <i>IEEE Trans. Systems, Man, and Cybernetics</i>, SMC-3(6), 610–621.</li>
+  <li>Ojala, T., Pietikäinen, M., &amp; Mäenpää, T. (2002). Multiresolution gray-scale and rotation invariant texture classification with local binary patterns. <i>IEEE TPAMI</i>, 24(7), 971–987.</li>
+  <li>Breiman, L. (2001). Random forests. <i>Machine Learning</i>, 45(1), 5–32.</li>
+  <li>LeCun, Y., Bengio, Y., &amp; Hinton, G. (2015). Deep learning. <i>Nature</i>, 521, 436–444.</li>
+  <li>Selvaraju, R. R., et al. (2017). Grad-CAM: Visual explanations from deep networks via gradient-based localization. <i>ICCV 2017</i>, 618–626.</li>
+  <li>Saito, T., &amp; Rehmsmeier, M. (2015). The precision-recall plot is more informative than the ROC plot when evaluating binary classifiers on imbalanced datasets. <i>PLOS ONE</i>, 10(3), e0118432.</li>
+  <li>Software: Python 3.11; NumPy; pandas; SciPy; scikit-learn (Pedregosa et al., <i>JMLR</i> 12, 2011); scikit-image (van der Walt et al., <i>PeerJ</i> 2014); OpenCV; PyTorch (Paszke et al., <i>NeurIPS</i> 2019); Matplotlib.</li>
+</ol>
+<p class="sans" style="font-size:8.4pt;color:#77756f;margin-top:10px;text-align:left">Code, processed dataset (<code>features.csv</code>,
+<code>metadata.csv</code>) and all figures are submitted with this report; see <code>README.md</code> for the run order.</p>
+</body>
+</html>

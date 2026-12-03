@@ -19,7 +19,23 @@ Binary classification of 256×256 concrete surface tiles (bridge decks, walls, p
 
 Only 15.1% of tiles are cracked, so predicting "no crack" everywhere already scores 84.9% accuracy; models are compared on PR-AUC, F1 and MCC. Full metrics with 95% bootstrap CIs: `results/metrics_test.csv`.
 
-> The SDNET2018 images (56,092 tiles) and the trained weights are not included in this repo. Download the dataset from the link below and rerun the pipeline.
+| PR and ROC curves (test set) | Grad-CAM: where the CNN looks |
+| --- | --- |
+| ![ROC and PR curves](figures/res_roc_pr.png) | ![Grad-CAM](figures/res_gradcam.png) |
+
+| Per-surface PR-AUC | Confusion matrices |
+| --- | --- |
+| ![Per surface](figures/res_per_surface.png) | ![Confusion](figures/res_confusion.png) |
+
+**Highlights**
+- The CNN beats the Random Forest by **36% in PR-AUC** (0.715 vs 0.526), with non-overlapping 95% cluster-bootstrap CIs; McNemar's test on the paired test predictions gives p ≈ 10⁻⁵².
+- At **80% recall**, the CNN sends only **29% of tiles** to an inspector, against 44% for the Random Forest, at **14.1 ms per tile** on a CPU.
+- The biggest gain is on smooth walls (PR-AUC 0.540 → 0.802), and Grad-CAM confirms the CNN follows the crack path.
+- **Leakage-safe split**: SDNET2018 tiles are cut from larger photographs, so splitting is grouped by parent photo (230 photos) and MD5 duplicates are removed first.
+
+Report: [`report/CE235_Project_Report_Shreyansh_Tripathi_24B0726.pdf`](report/CE235_Project_Report_Shreyansh_Tripathi_24B0726.pdf) · Slides: [`presentation/`](presentation/)
+
+> The raw SDNET2018 images (56,092 tiles) are not re-hosted; download them from the link below. The processed feature table (`data_processed/features.csv`) and the trained CNN weights (`results/cnn_best.pt`) are included, so steps 4–6 run without the raw images.
 
 ## Folder layout
 ```

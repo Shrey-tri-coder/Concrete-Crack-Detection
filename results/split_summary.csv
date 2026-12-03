@@ -1,0 +1,10 @@
+split,surface,images,cracked,parents
+test,D,2268,335,9
+test,P,3742,401,16
+test,W,2771,590,11
+train,D,9316,1386,37
+train,P,16848,1806,72
+train,W,12571,2671,50
+val,D,2016,300,8
+val,P,3744,401,16
+val,W,2772,589,11

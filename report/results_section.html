@@ -1,0 +1,151 @@
+<!-- =================================== 7. RESULTS ===================================== -->
+<h2><span class="num">7</span>Results &amp; comparison</h2>
+<h3>7.1 Model selection and validation</h3>
+<p>For <b>Logistic Regression</b>, validation PR-AUC was almost flat across C (0.435–0.451), so regularisation was not the
+bottleneck; the model is limited by its linear form. For <b>Random Forest</b>, fully grown trees with a minimum leaf size of
+5 and √p features per split worked best (validation PR-AUC 0.515, vs 0.478–0.494 with depth limited to 12). Grouped 5-fold
+cross-validation on train+validation, with whole photographs held out in each fold, gave PR-AUC <b>${lr_cv_pr_auc}</b> (LR) and
+<b>${rf_cv_pr_auc}</b> (RF), consistent with the test results below, so neither model was overfitted to a lucky split. The
+<b>CNN</b> improved steadily over ${cnn_epochs} epochs (Fig.&nbsp;7). Its validation PR-AUC overtook the Random Forest
+cross-validation level at epoch&nbsp;4 and reached 0.708, and validation scores stayed level while training loss kept falling, so it
+did not overfit within the training budget (37.6&nbsp;min on a laptop CPU).</p>
+<figure>
+  <img src="../figures/res_cnn_curves.png" style="width:78%">
+  <figcaption><b>Figure 7.</b> CNN learning curves. Left: training loss (weighted BCE). Right: validation PR-AUC / ROC-AUC per
+  epoch; the dotted line is the Random Forest’s cross-validated PR-AUC. The checkpoint from epoch 10 (best validation PR-AUC)
+  was used for testing.</figcaption>
+</figure>
+
+<h3>7.2 Test-set performance</h3>
+<p>Table&nbsp;5 reports all metrics on the ${n_test} unseen test tiles (${n_test_pos} cracked) from 36 photographs that no model
+saw during training or tuning. Each model uses its own validation-tuned threshold.</p>
+<div class="tcap"><b>Table 5.</b> Test-set results (best in bold). Thr. = decision threshold chosen on validation. Chance PR-AUC = ${prev}.</div>
+<table>${metrics_table}</table>
+<div class="tcap" style="margin-top:6px"><b>Table 6.</b> 95% cluster-bootstrap confidence intervals (resampling test photographs).</div>
+<table>
+  <tr><th>Method</th><th class="n">F1</th><th class="n">PR-AUC</th><th class="n">ROC-AUC</th></tr>
+  <tr><td>Logistic Regression</td><td class="n">${lr_f1_ci}</td><td class="n">${lr_prauc_ci}</td><td class="n">${lr_rocauc_ci}</td></tr>
+  <tr><td>Random Forest</td><td class="n">${rf_f1_ci}</td><td class="n">${rf_prauc_ci}</td><td class="n">${rf_rocauc_ci}</td></tr>
+  <tr class="best"><td>CNN</td><td class="n">${cnn_f1_ci}</td><td class="n">${cnn_prauc_ci}</td><td class="n">${cnn_rocauc_ci}</td></tr>
+</table>
+<p>The <b>CNN is the best model on every metric</b>: F1 ${cnn_f1} vs ${rf_f1} (RF) and ${lr_f1} (LR); PR-AUC ${cnn_prauc} vs
+${rf_prauc} and ${lr_prauc}; MCC ${cnn_mcc} vs ${rf_mcc} and ${lr_mcc}. It is simultaneously more precise (${cnn_precision}
+vs ${rf_precision}) <i>and</i> more sensitive (${cnn_recall} vs ${rf_recall}). Its confidence intervals do not overlap
+with those of either classical model. Random Forest beats Logistic Regression on every threshold-free metric
+(PR-AUC +0.05, ROC-AUC +0.02), but their intervals overlap. Note that plain accuracy is misleading: LR’s accuracy
+(${lr_accuracy}) is actually <i>below</i> the 0.849 achieved by always answering “uncracked”.</p>
+<figure>
+  <img src="../figures/res_roc_pr.png" style="width:86%">
+  <figcaption><b>Figure 8.</b> ROC (left) and precision–recall (right) curves on the test set. The CNN curve dominates both
+  classical models at every operating point. In the PR plot the dashed line is the 15.1% crack prevalence.</figcaption>
+</figure>
+<figure>
+  <img src="../figures/res_confusion.png" style="width:86%">
+  <figcaption><b>Figure 9.</b> Test confusion matrices (counts and row-%). The CNN misses fewer cracks <i>and</i> raises fewer
+  false alarms than either classical model.</figcaption>
+</figure>
+<div class="two keep" style="grid-template-columns:0.9fr 1.1fr">
+<div>
+<div class="tcap" style="margin-top:0"><b>Table 7.</b> McNemar exact tests on test predictions.</div>
+<table>${mcnemar_table}</table>
+<p style="margin-top:8px"><b>Statistical significance.</b> McNemar’s test compares two models on the tiles where exactly one of them
+is right. The CNN is right on ~830 tiles where RF is wrong, versus only ~320 the other way (p&nbsp;≈&nbsp;10<sup>−52</sup>);
+the same holds against LR. LR vs RF is <i>not</i> significant at their chosen thresholds (p&nbsp;=&nbsp;0.49).</p>
+</div>
+<div>
+<p style="margin-top:0"><b>Operating points that matter to an inspector.</b> To catch <b>80%</b> of all cracks, the CNN flags 29% of tiles for
+review at 41% precision, whereas RF must flag 44% (28% precision) and LR 48% (25% precision). At 60% recall the CNN’s
+precision is 0.71, almost double RF’s 0.38. In practice that means about a third less manual review for the same safety
+level. With identical features, the more flexible RF ranks tiles better than LR (higher PR-AUC), but its hard decisions
+are not more often correct: the features, not the classifier, limit the classical models.</p>
+</div>
+</div>
+
+<h3>7.3 Performance by surface type</h3>
+<figure style="margin-top:4px">
+  <img src="../figures/res_per_surface.png" style="width:86%">
+  <figcaption><b>Figure 10.</b> F1 and PR-AUC per surface type on the test set (values in Table 8).</figcaption>
+</figure>
+<div class="tcap"><b>Table 8.</b> F1 and PR-AUC by surface (test set).</div>
+<table style="width:75%">${surface_table}</table>
+<p>The CNN wins on all three surfaces, but the size of the gain varies a lot. <b>Walls</b> (smooth, uniform finish) show the
+largest gain, from PR-AUC ${rf_wall_prauc} (RF) to ${cnn_wall_prauc} (CNN): once the network has learned what a crack looks like,
+a dark line on a plain background is easy to find. <b>Bridge decks</b> are the hardest surface for the classical models
+(RF PR-AUC ${rf_deck_prauc}) because their brushed texture and scaling create many edge-like features. The CNN lifts them to
+${cnn_deck_prauc}. <b>Pavements</b> show the smallest gain (${rf_pavement_prauc} → ${cnn_pavement_prauc}), and RF even has
+slightly higher pavement recall: coarse exposed aggregate, joints and grooves produce dark, sharp, elongated shadows that look
+like cracks to both kinds of model.</p>
+
+<h3>7.4 What the models look at</h3>
+<figure>
+  <img src="../figures/res_feature_importance.png" style="width:80%">
+  <figcaption><b>Figure 11.</b> Left: Random Forest permutation importance (drop in validation PR-AUC when a feature is shuffled).
+  Right: the largest Logistic Regression coefficients (standardised features; orange&nbsp;=&nbsp;raises crack probability).</figcaption>
+</figure>
+<p>The Random Forest relies mostly on <b>crack-shape</b> descriptors: elongation and eccentricity of the largest dark
+component, edge density and the straight-line black-hat profile. This matches the engineering definition of a crack as a
+long, thin, dark line, and agrees with the EDA (Fig.&nbsp;3). The LR coefficients are harder to read: highly correlated texture
+features (GLCM dissimilarity vs contrast) receive large weights of <i>opposite</i> sign that partly cancel, a typical symptom
+of multicollinearity (Fig.&nbsp;5), so individual LR coefficients should not be over-interpreted.</p>
+<figure>
+  <img src="../figures/res_gradcam.png" style="width:100%">
+  <figcaption><b>Figure 12.</b> Grad-CAM heat-maps of the CNN on test tiles (p = predicted crack probability; title colour =
+  true class). For true positives the activation follows the crack path, although the network was given only tile-level labels.
+  Misses are faint or texture-masked cracks; false alarms are caused by pits, voids and dark spots.</figcaption>
+</figure>
+<p><b>Grad-CAM</b> [9] shows which regions drive the CNN’s decision (Fig.&nbsp;12). For correctly detected cracks the heat-map
+traces the crack itself, even branching cracks, which shows the network learned a genuine, localisable crack detector rather
+than a background shortcut. This weak localisation is a useful by-product for inspection. Its errors are also physically
+sensible: faint hairline cracks on rough aggregate are missed, while clusters of air-voids and pits, which are dark, compact
+blobs, sometimes trigger false alarms.</p>
+
+<h3>7.5 Computational cost</h3>
+<p>Training on the 38.7k training tiles: LR fits in about 1&nbsp;s, RF (400 trees, 10 CPU cores) in about 10&nbsp;s, and the CNN took 37.6&nbsp;min for 12 epochs on a laptop CPU, with no GPU. Inference on a
+single core: computing the 49 features takes about ${t_feat}&nbsp;ms per tile (the Frangi filter and GLCM dominate), while one CNN
+forward pass takes about ${t_cnn}&nbsp;ms. The deep model is therefore <i>faster</i> to apply than the hand-crafted pipeline: a full
+16&nbsp;MP photograph (~250 tiles) is screened in roughly 3–4&nbsp;s on one core.</p>
+
+<!-- =================================== 8. KEY FINDINGS ===================================== -->
+<h2><span class="num">8</span>Key findings &amp; insights</h2>
+<ol>
+  <li><b>Learned features clearly beat hand-crafted ones.</b> The CNN improves PR-AUC by 36% relative to RF
+  (${cnn_prauc} vs ${rf_prauc}) and F1 by 0.16, with non-overlapping confidence intervals and p&nbsp;≈&nbsp;10<sup>−52</sup>.</li>
+  <li><b>Why the CNN wins.</b> The hand-crafted features are <i>global summaries</i> of a tile. In a cracked tile the dark-line
+  (black-hat) mask covers on average only 1.2% of the pixels (0.9% in uncracked tiles), so a crack barely moves a
+  tile-wide mean, percentile or GLCM statistic, which are dominated by background texture. Threshold-based descriptors (black-hat, Canny) are fragile because one fixed threshold cannot suit both
+  a smooth wall and coarse pavement. The CNN instead learns <i>local</i>, multi-scale line detectors whose responses are
+  pooled only where they fire, and augmentation makes them rotation-invariant. Grad-CAM confirms it attends to the crack
+  path.</li>
+  <li><b>The features, not the classifier, are the bottleneck for classical ML.</b> Moving from a linear model to a
+  400-tree non-linear ensemble gained only +0.05 PR-AUC and no significant change in hard decisions (McNemar p&nbsp;=&nbsp;0.49).
+  Feeding better representations matters more than choosing a more flexible classifier.</li>
+  <li><b>Surface type governs difficulty.</b> Smooth walls are easiest for the CNN (PR-AUC ${cnn_wall_prauc}). Textured decks
+  and rough pavements remain hard, because aggregate, grooves, pits and joints mimic cracks. A deployed system should
+  report performance per surface and may need surface-specific thresholds.</li>
+  <li><b>Evaluation design changes conclusions.</b> Accuracy rewards ignoring cracks (the trivial model scores 84.9%), so
+  PR-AUC, F1 and recall-at-fixed-precision are the right metrics. Splitting by parent photograph prevents near-duplicate
+  tiles from leaking between train and test, so the reported scores describe performance on new structures.</li>
+  <li><b>Data quality matters.</b> The data contained 13 duplicated images (two of them filed under both labels) and
+  29 blank tiles. Tile-level labels are also inherently ambiguous when a crack only grazes a tile edge, so the best achievable score
+  on SDNET2018 is well below 1.0.</li>
+</ol>
+
+<!-- =================================== 9. CONCLUSIONS ===================================== -->
+<h2><span class="num">9</span>Conclusions</h2>
+<p>This project built a complete, reproducible pipeline for image-based crack detection on the SDNET2018 benchmark: data
+validation and de-duplication, a leakage-free split by photograph, exploratory analysis, three methods and a careful
+statistical comparison. A <b>compact CNN trained from scratch</b> was the best method (test F1&nbsp;${cnn_f1},
+PR-AUC&nbsp;${cnn_prauc}, ROC-AUC&nbsp;${cnn_rocauc}, MCC&nbsp;${cnn_mcc}). It clearly outperformed a Random Forest
+(F1&nbsp;${rf_f1}) and Logistic Regression (F1&nbsp;${lr_f1}) built on 49 carefully engineered edge, morphology, ridge and
+texture features. The CNN learns local crack detectors directly from pixels, which makes it robust to the varied backgrounds
+that defeat fixed, tile-wide descriptors, and it is also faster at inference. The classical models remain useful as
+transparent, cheap baselines, and their feature importances confirm the physical intuition that elongated dark structures
+signal cracks.</p>
+<p>For practice, the CNN could serve as a <b>screening tool</b>: it catches 80% of cracked tiles while sending only 29% of tiles
+for human review, and its Grad-CAM maps show the inspector where to look. It is not yet a replacement for an inspector.</p>
+<p><b>Limitations and future work.</b> (i) Down-sampling to 128&nbsp;px and grayscale may hide the narrowest hairline cracks;
+training at full 256&nbsp;px resolution should help. (ii) Transfer learning from ImageNet-pre-trained networks (ResNet,
+EfficientNet) and longer GPU training are likely to raise performance further. (iii) Pixel-level crack annotations would allow
+segmentation and crack-width measurement, which is what condition ratings actually need. (iv) The decision threshold should be
+set from the real cost of a missed crack vs a false alarm, possibly per surface type. (v) Validation on images from other
+structures, cameras and drones is needed before field use.</p>
