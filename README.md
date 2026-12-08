@@ -62,7 +62,7 @@ CE235_Project_24B0726/
 │   └── cleaning_report.csv  # data-quality checks (13 duplicate pairs -> 15 files, 29 blank; 44 removed)
 ├── results/                 # metrics tables, predictions, trained CNN weights, logs
 ├── figures/                 # all figures used in the report
-├── presentation/            # 8-slide deck (PDF)
+├── presentation/            # 8-slide deck (PDF) and the 2-minute video script
 └── report/                  # project report (PDF)
 ```
 
